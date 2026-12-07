@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 from accounts import views
 
 urlpatterns = [
@@ -9,4 +9,6 @@ urlpatterns = [
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
     path("dashboard/", views.dashboard, name="dashboard"),
+    path("courses/", include("courses.urls")),
+    path("materials/", include("materials.urls")),
 ]

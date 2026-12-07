@@ -1,0 +1,14 @@
+{% extends "app_base.html" %}
+{% block title %}Upload material{% endblock %}
+{% block content %}
+<h1>Upload material</h1>
+<p class="muted">Course: {{ course.name }}. Allowed files: PDF, PPTX, DOCX (up to 20 MB).</p>
+<div class="panel">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Upload</button>
+    <a class="btn btn-ghost" href="{% url 'course_detail' course.pk %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "app_base.html" %}
+{% block title %}My courses{% endblock %}
+{% block content %}
+<div class="bar">
+  <h1>My courses</h1>
+  <a class="btn" href="{% url 'course_create' %}">+ Add course</a>
+</div>
+{% if courses %}
+  <div class="grid">
+    {% for c in courses %}
+      <a class="card" href="{% url 'course_detail' c.pk %}">
+        <h3>{{ c.name }}</h3>
+        <p class="muted">{% if c.code %}{{ c.code }} · {% endif %}{{ c.topic_count }} topic{{ c.topic_count|pluralize }}</p>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    <p>You have no courses yet.</p>
+    <a class="btn" href="{% url 'course_create' %}">Add your first course</a>
+  </div>
+{% endif %}
+{% endblock %}

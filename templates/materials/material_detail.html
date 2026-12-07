@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% block title %}{{ material.title }}{% endblock %}
+{% block content %}
+<div class="bar">
+  <div>
+    <h1>{{ material.title }}</h1>
+    <p class="muted">
+      {{ material.course.name }}
+      {% if material.topic %} · Topic: {{ material.topic.title }}{% endif %}
+      · {{ material.get_file_type_display }} · {{ material.get_status_display }}
+    </p>
+  </div>
+  <div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'course_detail' material.course.pk %}">Back to course</a>
+    <a class="btn btn-danger btn-sm" href="{% url 'material_delete' material.pk %}">Delete</a>
+  </div>
+</div>
+
+{% if material.status == 'done' %}
+  <p class="muted">{{ material.extracted_text|length }} characters extracted. Check that the text is correct before generating questions.</p>
+  <div class="panel"><pre style="white-space:pre-wrap;word-wrap:break-word;margin:0;font-family:inherit;max-height:480px;overflow:auto">{{ material.extracted_text }}</pre></div>
+{% else %}
+  <p class="flash">{{ material.error_message|default:"Text has not been extracted yet." }}</p>
+{% endif %}
+{% endblock %}

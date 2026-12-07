@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PaperForge{% endblock %} – PaperForge</title>
+<style>
+  :root{--paper:#FAF6F6;--ink:#7A1414;--soft:#6B4A4A;--line:#E6D9D9;--pen:#E03A2F;--sheet:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5}
+  header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 32px;background:var(--sheet);border-bottom:1px solid var(--line)}
+  .logo{font-family:Georgia,serif;font-weight:700;font-size:1.4rem;text-decoration:none;color:var(--ink)}
+  .logo span{color:var(--pen)}
+  header nav{display:flex;gap:18px;align-items:center}
+  header nav a{text-decoration:none;color:var(--soft);font-weight:600}
+  main{max-width:900px;margin:32px auto;padding:0 24px}
+  h1{margin:0 0 6px}
+  .muted{color:var(--soft)}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+  .btn{display:inline-block;background:var(--ink);color:#fff;border:2px solid var(--ink);padding:9px 18px;border-radius:6px;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;font-family:inherit}
+  .btn-ghost{background:transparent;color:var(--ink)}
+  .btn-danger{background:var(--pen);border-color:var(--pen)}
+  .btn-sm{padding:5px 12px;font-size:.85rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
+  .card{display:block;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:20px;text-decoration:none;color:var(--ink)}
+  a.card:hover{border-color:var(--ink)}
+  .card h3{margin:0 0 6px}
+  .card.disabled{opacity:.6}
+  .empty{background:var(--sheet);border:1px dashed var(--line);border-radius:8px;padding:40px;text-align:center}
+  .flash{background:#FDE8E6;border:1px solid var(--pen);color:var(--ink);padding:10px 14px;border-radius:6px;font-weight:600}
+  table{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--line);border-radius:8px}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+  th{background:var(--ink);color:#fff}
+  form p{margin:0 0 14px}
+  form label{display:block;font-weight:700;font-size:.9rem;margin-bottom:4px}
+  form input[type=text],form input[type=number],form textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:6px;font:inherit;background:var(--paper);color:var(--ink)}
+  form input:focus,form textarea:focus{outline:2px solid var(--pen);border-color:var(--ink)}
+  .helptext{display:block;color:var(--soft);font-size:.82rem;margin-top:3px}
+  .errorlist{list-style:none;margin:0 0 6px;padding:0;color:var(--pen);font-weight:600;font-size:.88rem}
+  .panel{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:22px;margin-top:20px}
+  .inline{display:inline}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="{% url 'dashboard' %}">Paper<span>Forge</span></a>
+  <nav>
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    <a href="{% url 'course_list' %}">My courses</a>
+    <form method="post" action="{% url 'logout' %}" class="inline">
+      {% csrf_token %}
+      <button class="btn btn-sm" type="submit">Sign out</button>
+    </form>
+  </nav>
+</header>
+<main>
+  {% if messages %}{% for m in messages %}<p class="flash">{{ m }}</p>{% endfor %}{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

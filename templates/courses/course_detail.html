@@ -1,0 +1,70 @@
+{% extends "app_base.html" %}
+{% block title %}{{ course.name }}{% endblock %}
+{% block content %}
+<div class="bar">
+  <div>
+    <h1>{{ course.name }}</h1>
+    <p class="muted">{% if course.code %}{{ course.code }}{% endif %}</p>
+  </div>
+  <div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'course_edit' course.pk %}">Edit</a>
+    <a class="btn btn-danger btn-sm" href="{% url 'course_delete' course.pk %}">Delete</a>
+  </div>
+</div>
+{% if course.description %}<p>{{ course.description }}</p>{% endif %}
+
+<h2>Topics</h2>
+{% if topics %}
+  <table>
+    <tr><th>Topic</th><th>Weightage</th><th></th></tr>
+    {% for t in topics %}
+      <tr>
+        <td>{{ t.title }}</td>
+        <td>{{ t.weightage }}%</td>
+        <td>
+          <form method="post" action="{% url 'topic_delete' t.pk %}" class="inline">
+            {% csrf_token %}
+            <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    <tr><td><strong>Total</strong></td><td><strong>{{ total }}%</strong></td><td></td></tr>
+  </table>
+  {% if total != 100 %}
+    <p class="muted">Tip: topic weightages should add up to 100% (now {{ total }}%).</p>
+  {% endif %}
+{% else %}
+  <div class="empty"><p>No topics yet. Add the first one below.</p></div>
+{% endif %}
+
+<div class="bar" style="margin-top:32px">
+  <h2 style="margin:0">Course material</h2>
+  <a class="btn btn-sm" href="{% url 'material_upload' course.pk %}">+ Upload file</a>
+</div>
+{% if course.materials.all %}
+  <table>
+    <tr><th>File</th><th>Topic</th><th>Type</th><th>Status</th><th></th></tr>
+    {% for m in course.materials.all %}
+      <tr>
+        <td><a href="{% url 'material_detail' m.pk %}">{{ m.title }}</a></td>
+        <td>{{ m.topic.title|default:"-" }}</td>
+        <td>{{ m.get_file_type_display }}</td>
+        <td>{{ m.get_status_display }}</td>
+        <td><a class="btn btn-ghost btn-sm" href="{% url 'material_detail' m.pk %}">View text</a></td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <div class="empty"><p>No files yet. Upload slides or notes for this course.</p></div>
+{% endif %}
+
+<div class="panel">
+  <h3>Add a topic</h3>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Add topic</button>
+  </form>
+</div>
+{% endblock %}

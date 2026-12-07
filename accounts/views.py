@@ -1,4 +1,5 @@
 from urllib.parse import urlencode
+
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
@@ -6,19 +7,22 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
 User = get_user_model()
 
 
-def _back(tab):
-    return redirect(f"{reverse('home')}?tab={tab}")
+def _back(tab, message):
+    query = urlencode({"tab": tab, "err": message})
+    return redirect(f"{reverse('home')}?{query}")
 
 
+@ensure_csrf_cookie
 def home(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
-    return render(request, "home.html", {"tab": request.GET.get("tab", "")})
+    return render(request, "home.html")
 
 
 @require_POST
@@ -47,8 +51,7 @@ def register_view(request):
             error = " ".join(e.messages)
 
     if error:
-        messages.error(request, error)
-        return _back("signup")
+        return _back("signup", error)
 
     user = User.objects.create_user(
         username=email, email=email, password=password, first_name=name
@@ -67,8 +70,7 @@ def login_view(request):
 
     user = authenticate(request, username=username, password=password)
     if user is None:
-        messages.error(request, "Incorrect email or password.")
-        return _back("signin")
+        return _back("signin", "Incorrect email or password.")
 
     login(request, user)
     if not request.POST.get("remember"):
@@ -84,4 +86,4 @@ def logout_view(request):
 
 @login_required
 def dashboard(request):
-    return render(request, "dashboard.html")
+    return render(request, "dashboard.html", {"course_count": request.user.courses.count()})

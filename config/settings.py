@@ -138,3 +138,14 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Cookie names unique to this project (prevents CSRF errors caused by
+# other Django projects on 127.0.0.1 sharing the same cookies)   # <-- ADDED
+CSRF_COOKIE_NAME = 'paperforge_csrftoken'
+SESSION_COOKIE_NAME = 'paperforge_sessionid'
+
+
+# Uploaded files (slides, notes) are stored here
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
