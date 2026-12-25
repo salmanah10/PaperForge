@@ -43,6 +43,10 @@
   <a class="btn btn-sm" href="{% url 'material_upload' course.pk %}">+ Upload file</a>
 </div>
 {% if course.materials.all %}
+  <form method="get" action="{% url 'material_search' course.pk %}" style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
+    <input type="text" name="q" placeholder="Search your material, e.g. merge sort" style="flex:1;min-width:200px;padding:9px 12px;border:1.5px solid var(--line);border-radius:6px;font:inherit;background:var(--paper);color:var(--ink)">
+    <button class="btn btn-sm" type="submit">Search</button>
+  </form>
   <table>
     <tr><th>File</th><th>Topic</th><th>Type</th><th>Status</th><th></th></tr>
     {% for m in course.materials.all %}

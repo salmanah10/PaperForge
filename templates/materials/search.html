@@ -1,0 +1,44 @@
+{% extends "app_base.html" %}
+{% block title %}Search material{% endblock %}
+{% block content %}
+<div class="bar">
+  <div>
+    <h1>Search material</h1>
+    <p class="muted">Course: {{ course.name }}. Finds the chunks of your files that best match the words you type.</p>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{% url 'course_detail' course.pk %}">Back to course</a>
+</div>
+
+<div class="panel">
+  <form method="get" action="{% url 'material_search' course.pk %}">
+    <p>
+      <label for="q">Search words</label>
+      <input type="text" id="q" name="q" value="{{ query }}" placeholder="for example: merge sort complexity" autofocus>
+    </p>
+    <p>
+      <label for="topic">Only files attached to topic</label>
+      <select id="topic" name="topic" style="padding:10px;border:1.5px solid var(--line);border-radius:6px;font:inherit;background:var(--paper);color:var(--ink)">
+        <option value="">All topics</option>
+        {% for t in topics %}
+          <option value="{{ t.pk }}" {% if topic and topic.pk == t.pk %}selected{% endif %}>{{ t.title }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <button class="btn" type="submit">Search</button>
+  </form>
+</div>
+
+{% if query %}
+  <h2 style="margin-top:28px">{{ results|length }} result{{ results|length|pluralize }}</h2>
+  {% for chunk, score in results %}
+    <div class="card" style="margin-bottom:12px">
+      <h3 style="margin-bottom:2px">{{ chunk.material.title }} · {{ chunk.label }}</h3>
+      <p class="muted" style="margin:0 0 8px">Match score {{ score }}{% if chunk.material.topic %} · Topic: {{ chunk.material.topic.title }}{% endif %}</p>
+      <p style="margin:0;white-space:pre-wrap">{{ chunk.text|truncatechars:320 }}</p>
+      <p style="margin:8px 0 0"><a href="{% url 'material_detail' chunk.material.pk %}">Open file</a></p>
+    </div>
+  {% empty %}
+    <div class="empty"><p>Nothing matched. Try other words, or upload more material.</p></div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

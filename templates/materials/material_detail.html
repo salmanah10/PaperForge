@@ -18,7 +18,24 @@
 
 {% if material.status == 'done' %}
   <p class="muted">{{ material.extracted_text|length }} characters extracted. Check that the text is correct before generating questions.</p>
-  <div class="panel"><pre style="white-space:pre-wrap;word-wrap:break-word;margin:0;font-family:inherit;max-height:480px;overflow:auto">{{ material.extracted_text }}</pre></div>
+
+  <div class="bar" style="margin-top:24px">
+    <h2 style="margin:0">Chunks ({{ chunks|length }})</h2>
+    <form method="post" action="{% url 'material_rechunk' material.pk %}" class="inline">
+      {% csrf_token %}
+      <button class="btn btn-ghost btn-sm" type="submit">Rebuild chunks</button>
+    </form>
+  </div>
+  <p class="muted">The text is split into small pieces. The AI will receive only the pieces that match a topic.</p>
+  {% for c in chunks %}
+    <details class="panel" style="margin-top:10px;padding:12px 18px">
+      <summary><strong>{{ c.label }}</strong> <span class="muted">· {{ c.word_count }} words</span></summary>
+      <pre style="white-space:pre-wrap;word-wrap:break-word;margin:10px 0 0;font-family:inherit">{{ c.text }}</pre>
+    </details>
+  {% endfor %}
+
+  <h2 style="margin-top:32px">Full text</h2>
+  <div class="panel"><pre style="white-space:pre-wrap;word-wrap:break-word;margin:0;font-family:inherit;max-height:420px;overflow:auto">{{ material.extracted_text }}</pre></div>
 {% else %}
   <p class="flash">{{ material.error_message|default:"Text has not been extracted yet." }}</p>
 {% endif %}

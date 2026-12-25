@@ -27,3 +27,26 @@ class Material(models.Model):
 
     def __str__(self):
         return self.title or self.file.name
+
+
+class Chunk(models.Model):
+    """A small piece of a material's text (one slide, one page section...).
+
+    The AI will later receive only the chunks that match a topic,
+    instead of the whole file. This is the "retrieval" part of RAG.
+    """
+
+    material = models.ForeignKey(Material, on_delete=models.CASCADE, related_name="chunks")
+    position = models.PositiveIntegerField(default=0)
+    label = models.CharField(max_length=100)
+    text = models.TextField()
+
+    class Meta:
+        ordering = ["material", "position"]
+
+    def __str__(self):
+        return f"{self.material} - {self.label}"
+
+    @property
+    def word_count(self):
+        return len(self.text.split())
