@@ -27,8 +27,7 @@ The goal of PaperForge is to reduce the time and effort required to prepare exam
 
 - **Backend:** Python, Django
 - **Frontend:** HTML, CSS, JavaScript
-- **Database:** [Add your database]
-- **AI Integration:** [Add your AI model/API or generation approach]
+- **AI Integration:** Gemini Flash API
 
 ## 🚀 Project Vision
 
