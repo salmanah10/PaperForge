@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.http import Http404, HttpResponse
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
@@ -8,6 +9,7 @@ from courses.models import Course
 from questions.models import Question
 
 from .assembly import assemble, swap_candidate
+from . import export
 from .forms import BlueprintForm, PaperSettingsForm
 from .models import SECTION_TITLES, Paper, PaperQuestion
 
@@ -144,3 +146,25 @@ def paper_delete(request, pk):
     paper.delete()
     messages.success(request, "Paper deleted.")
     return redirect("paper_list", course_pk=course_id)
+
+
+CONTENT_TYPES = {
+    "pdf": "application/pdf",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+}
+
+
+@login_required
+def paper_export(request, pk, fmt):
+    """Download the paper (or only its answer key) as a PDF or Word file."""
+    if fmt not in CONTENT_TYPES:
+        raise Http404("Unknown format")
+    paper = get_object_or_404(Paper, pk=pk, course__teacher=request.user)
+    if not paper.items.exists():
+        messages.error(request, "This paper has no questions to export.")
+        return redirect("paper_detail", pk=paper.pk)
+    key = request.GET.get("kind") == "key"
+    data = export.build_pdf(paper, key=key) if fmt == "pdf" else export.build_docx(paper, key=key)
+    response = HttpResponse(data, content_type=CONTENT_TYPES[fmt])
+    response["Content-Disposition"] = f'attachment; filename="{export.file_name(paper, "key" if key else "paper", fmt)}"'
+    return response

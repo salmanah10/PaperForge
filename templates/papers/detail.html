@@ -35,12 +35,20 @@
     {% else %}
       <a class="btn btn-ghost btn-sm" href="{% url 'paper_detail' paper.pk %}?key=1">Show answer key</a>
     {% endif %}
-    <button class="btn btn-sm" type="button" onclick="window.print()">Print / Save as PDF</button>
+    <button class="btn btn-ghost btn-sm" type="button" onclick="window.print()">Print</button>
     <form method="post" action="{% url 'paper_delete' paper.pk %}" class="inline" onsubmit="return confirm('Delete this paper?');">
       {% csrf_token %}
       <button class="btn btn-danger btn-sm" type="submit">Delete</button>
     </form>
   </div>
+</div>
+
+<div class="no-print panel" style="margin:0 0 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+  <strong>Download:</strong>
+  <a class="btn btn-sm" href="{% url 'paper_export' paper.pk 'pdf' %}">Paper (PDF)</a>
+  <a class="btn btn-sm" href="{% url 'paper_export' paper.pk 'docx' %}">Paper (Word)</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'paper_export' paper.pk 'pdf' %}?kind=key">Answer key (PDF)</a>
+  <a class="btn btn-ghost btn-sm" href="{% url 'paper_export' paper.pk 'docx' %}?kind=key">Answer key (Word)</a>
 </div>
 
 <div class="sheet">
