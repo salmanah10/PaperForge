@@ -1,0 +1,97 @@
+{% extends "app_base.html" %}
+{% block title %}{{ paper.title }}{% endblock %}
+{% block content %}
+<style>
+  .sheet{background:#fff;color:#000;border:1px solid var(--line);border-radius:6px;padding:36px 44px;font-family:Georgia,'Times New Roman',serif;line-height:1.45}
+  .sheet h2.inst{text-align:center;margin:0;font-size:1.3rem}
+  .sheet .center{text-align:center;margin:2px 0}
+  .head-row{display:flex;justify-content:space-between;border-top:2px solid #000;border-bottom:2px solid #000;padding:6px 0;margin:12px 0;font-weight:bold}
+  .section-title{margin:22px 0 8px;font-size:1.05rem;border-bottom:1px solid #000;display:flex;justify-content:space-between}
+  .q{margin:10px 0}
+  .q .marks{float:right;margin-left:12px;white-space:nowrap}
+  .q ol{margin:4px 0 0 22px;padding:0;list-style-type:upper-alpha}
+  .answer{margin:4px 0 0 0;padding:6px 10px;background:#f3f3f3;border-left:3px solid #7A1414;font-family:system-ui,sans-serif;font-size:.9rem}
+  .tools{margin:6px 0 0;font-family:system-ui,sans-serif}
+  .tools form{display:inline}
+  .small-table td,.small-table th{padding:6px 10px;font-size:.9rem}
+  @media print{
+    header,.no-print,.flash,.tools{display:none !important}
+    body{background:#fff}
+    main{max-width:none;margin:0;padding:0}
+    .sheet{border:0;padding:0}
+  }
+</style>
+
+<div class="bar no-print">
+  <div>
+    <h1>{{ paper.title }}</h1>
+    <p class="muted">{{ paper.course.name }} · {{ total }} marks</p>
+  </div>
+  <div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'paper_list' paper.course.pk %}">All papers</a>
+    <a class="btn btn-ghost btn-sm" href="{% url 'paper_settings' paper.pk %}">Edit details</a>
+    {% if show_key %}
+      <a class="btn btn-ghost btn-sm" href="{% url 'paper_detail' paper.pk %}">Hide answer key</a>
+    {% else %}
+      <a class="btn btn-ghost btn-sm" href="{% url 'paper_detail' paper.pk %}?key=1">Show answer key</a>
+    {% endif %}
+    <button class="btn btn-sm" type="button" onclick="window.print()">Print / Save as PDF</button>
+    <form method="post" action="{% url 'paper_delete' paper.pk %}" class="inline" onsubmit="return confirm('Delete this paper?');">
+      {% csrf_token %}
+      <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="sheet">
+  {% if paper.institute %}<h2 class="inst">{{ paper.institute }}</h2>{% endif %}
+  <p class="center"><strong>{{ paper.course.name }}{% if paper.course.code %} ({{ paper.course.code }}){% endif %}</strong></p>
+  <p class="center">{{ paper.title }}</p>
+  <div class="head-row"><span>Time: {{ paper.duration_minutes }} minutes</span><span>Total marks: {{ total }}</span></div>
+  <p>Name: ______________________________ &nbsp;&nbsp; Roll No: ______________</p>
+  {% if paper.instructions %}<p><strong>Instructions:</strong> {{ paper.instructions }}</p>{% endif %}
+
+  {% for s in sections %}
+    <div class="section-title">
+      <strong>Section {{ s.letter }}: {{ s.title }}</strong>
+      <span>{% if s.each %}{{ s.count }} × {{ s.each }} = {{ s.total }} marks{% else %}{{ s.total }} marks{% endif %}</span>
+    </div>
+    {% for number, item in s.items %}
+      <div class="q">
+        <span class="marks">[{{ item.marks }}]</span>
+        <div><strong>Q{{ number }}.</strong> {{ item.question.text|linebreaksbr }}</div>
+        {% if item.question.options %}
+          <ol>{% for o in item.question.options %}<li>{{ o }}</li>{% endfor %}</ol>
+        {% endif %}
+        {% if show_key %}
+          <div class="answer"><strong>Answer:</strong> {{ item.question.answer|linebreaksbr }}
+            {% if item.question.explanation %}<br><span style="color:#444">{{ item.question.explanation|linebreaksbr }}</span>{% endif %}</div>
+        {% endif %}
+        <div class="tools">
+          <form method="post" action="{% url 'paper_swap' item.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Swap</button></form>
+          <a class="btn btn-ghost btn-sm" href="{% url 'question_edit' item.question.pk %}">Edit question</a>
+          <form method="post" action="{% url 'paper_remove_item' item.pk %}">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">Remove</button></form>
+          <span class="muted"> {{ item.question.get_difficulty_display }}{% if item.question.topic %} · {{ item.question.topic.title }}{% endif %}</span>
+        </div>
+      </div>
+    {% endfor %}
+  {% empty %}
+    <p>This paper has no questions.</p>
+  {% endfor %}
+  <p class="center" style="margin-top:28px">*** End of paper ***</p>
+</div>
+
+<div class="no-print">
+  <h2 style="margin-top:28px">Check against your blueprint</h2>
+  <div style="display:flex;gap:24px;flex-wrap:wrap">
+    <table class="small-table" style="max-width:380px">
+      <tr><th>Difficulty</th><th>In paper</th><th>Target</th></tr>
+      {% for r in summary.difficulty %}<tr><td>{{ r.name }}</td><td>{{ r.actual }}</td><td>{{ r.target|default_if_none:"-" }}</td></tr>{% endfor %}
+    </table>
+    <table class="small-table" style="max-width:420px">
+      <tr><th>Topic</th><th>Weightage</th><th>Share of marks</th></tr>
+      {% for t in summary.topics %}<tr><td>{{ t.title }}</td><td>{{ t.weightage }}%</td><td>{{ t.share }}%</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -39,6 +39,14 @@
 {% endif %}
 
 <div class="bar" style="margin-top:32px">
+  <h2 style="margin:0">Papers</h2>
+  <div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'paper_list' course.pk %}">View papers ({{ course.papers.count }})</a>
+    <a class="btn btn-sm" href="{% url 'paper_create' course.pk %}">+ Create paper</a>
+  </div>
+</div>
+
+<div class="bar" style="margin-top:32px">
   <h2 style="margin:0">Questions</h2>
   <div>
     <a class="btn btn-ghost btn-sm" href="{% url 'question_list' course.pk %}">View questions ({{ course.questions.count }})</a>

@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% block title %}Papers{% endblock %}
+{% block content %}
+<div class="bar">
+  <div>
+    <h1>Papers</h1>
+    <p class="muted">Course: {{ course.name }}</p>
+  </div>
+  <div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'course_detail' course.pk %}">Back to course</a>
+    <a class="btn btn-sm" href="{% url 'paper_create' course.pk %}">+ Create paper</a>
+  </div>
+</div>
+{% if papers %}
+  <table>
+    <tr><th>Title</th><th>Created</th><th>Questions</th><th>Marks</th><th></th></tr>
+    {% for p in papers %}
+      <tr>
+        <td><a href="{% url 'paper_detail' p.pk %}">{{ p.title }}</a></td>
+        <td>{{ p.created_at|date:"d M Y, H:i" }}</td>
+        <td>{{ p.items.count }}</td>
+        <td>{{ p.total_marks }}</td>
+        <td><a class="btn btn-ghost btn-sm" href="{% url 'paper_detail' p.pk %}">Open</a></td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <div class="empty"><p>No papers yet.</p><a class="btn" href="{% url 'paper_create' course.pk %}">Create your first paper</a></div>
+{% endif %}
+{% endblock %}

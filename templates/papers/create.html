@@ -1,0 +1,93 @@
+{% extends "app_base.html" %}
+{% block title %}Create paper{% endblock %}
+{% block content %}
+<div class="bar">
+  <div>
+    <h1>Create paper</h1>
+    <p class="muted">Course: {{ course.name }}. Choose how the paper should look. The questions are picked from your question bank.</p>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{% url 'course_detail' course.pk %}">Back to course</a>
+</div>
+
+{% if not has_questions %}
+  <div class="empty">
+    <p>Your question bank is empty. Generate some questions first.</p>
+    <a class="btn" href="{% url 'question_generate' course.pk %}">Generate questions</a>
+  </div>
+{% else %}
+<p class="muted">In your question bank: {{ available.mcq }} MCQs · {{ available.short }} short · {{ available.theory }} theory · {{ available.numerical }} numericals.
+  <a href="{% url 'question_generate' course.pk %}">Generate more</a></p>
+
+<form method="post">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="flash">
+      {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="panel">
+    <h3>Paper details</h3>
+    <p>{{ form.title.label_tag }} {{ form.title }} {{ form.title.errors }}</p>
+    <p>{{ form.institute.label_tag }} {{ form.institute }} <span class="helptext">{{ form.institute.help_text }}</span></p>
+    <p>{{ form.duration_minutes.label_tag }} {{ form.duration_minutes }} {{ form.duration_minutes.errors }}</p>
+    <p>{{ form.instructions.label_tag }} {{ form.instructions }}</p>
+  </div>
+
+  <div class="panel">
+    <h3>Questions and marks</h3>
+    <table id="bp">
+      <tr><th>Type</th><th>How many</th><th>Marks each</th><th>Subtotal</th></tr>
+      <tr><td>MCQ</td><td>{{ form.mcq_count }}</td><td>{{ form.mcq_marks }}</td><td class="sub">0</td></tr>
+      <tr><td>Short</td><td>{{ form.short_count }}</td><td>{{ form.short_marks }}</td><td class="sub">0</td></tr>
+      <tr><td>Theory</td><td>{{ form.theory_count }}</td><td>{{ form.theory_marks }}</td><td class="sub">0</td></tr>
+      <tr><td>Numerical</td><td>{{ form.numerical_count }}</td><td>{{ form.numerical_marks }}</td><td class="sub">0</td></tr>
+      <tr><td colspan="3"><strong>Total marks</strong></td><td><strong id="total">0</strong></td></tr>
+    </table>
+    <p style="margin-top:14px">{{ form.total_marks.label_tag }} {{ form.total_marks }} <span class="helptext">{{ form.total_marks.help_text }}</span></p>
+  </div>
+
+  <div class="panel">
+    <h3>Difficulty split</h3>
+    <p class="muted">The three numbers must add up to 100 (now <strong id="pct">0</strong>).</p>
+    <p>{{ form.easy_pct.label_tag }} {{ form.easy_pct }}
+       {{ form.medium_pct.label_tag }} {{ form.medium_pct }}
+       {{ form.hard_pct.label_tag }} {{ form.hard_pct }}</p>
+    <p class="muted">Topics get questions in proportion to the weightage you set on the course page.</p>
+  </div>
+
+  <p>{{ form.allow_partial }} {{ form.allow_partial.label_tag }}</p>
+  <button class="btn" type="submit">Create paper</button>
+  <a class="btn btn-ghost" href="{% url 'course_detail' course.pk %}">Cancel</a>
+</form>
+
+<style>
+  #bp input{width:90px;padding:6px 8px;border:1.5px solid var(--line);border-radius:6px;font:inherit;background:var(--paper);color:var(--ink)}
+  .panel input[type=number],.panel input[type=text]{max-width:340px}
+  .panel label{display:inline-block;margin-right:6px}
+  .panel textarea{max-width:540px}
+  td.sub{font-weight:700}
+</style>
+<script>
+(function(){
+  var rows=document.querySelectorAll('#bp tr');
+  function num(el){var v=parseInt(el.value,10);return isNaN(v)?0:v;}
+  function update(){
+    var total=0;
+    for(var i=1;i<=4;i++){
+      var inputs=rows[i].querySelectorAll('input');
+      var sub=num(inputs[0])*num(inputs[1]);
+      rows[i].querySelector('.sub').textContent=sub;
+      total+=sub;
+    }
+    document.getElementById('total').textContent=total;
+    var pct=0;
+    ['id_easy_pct','id_medium_pct','id_hard_pct'].forEach(function(id){pct+=num(document.getElementById(id));});
+    var p=document.getElementById('pct');p.textContent=pct;p.style.color=(pct===100)?'inherit':'#E03A2F';
+  }
+  document.querySelectorAll('#bp input,#id_easy_pct,#id_medium_pct,#id_hard_pct').forEach(function(el){el.addEventListener('input',update);});
+  update();
+})();
+</script>
+{% endif %}
+{% endblock %}
