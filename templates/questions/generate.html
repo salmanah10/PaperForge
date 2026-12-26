@@ -1,0 +1,20 @@
+{% extends "app_base.html" %}
+{% block title %}Generate questions{% endblock %}
+{% block content %}
+<div class="bar">
+  <div>
+    <h1>Generate questions</h1>
+    <p class="muted">Course: {{ course.name }}. The AI writes questions using only the files you uploaded for this course.</p>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{% url 'question_list' course.pk %}">View questions</a>
+</div>
+<div class="panel">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit" onclick="var b=this; setTimeout(function(){b.disabled=true;b.textContent='Generating, please wait...';},0);">Generate</button>
+    <a class="btn btn-ghost" href="{% url 'course_detail' course.pk %}">Cancel</a>
+  </form>
+</div>
+<p class="muted">Free AI limits apply, so ask for a few questions at a time (3 to 5 works best). Always check the questions before using them.</p>
+{% endblock %}

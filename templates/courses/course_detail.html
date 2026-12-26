@@ -39,6 +39,14 @@
 {% endif %}
 
 <div class="bar" style="margin-top:32px">
+  <h2 style="margin:0">Questions</h2>
+  <div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'question_list' course.pk %}">View questions ({{ course.questions.count }})</a>
+    <a class="btn btn-sm" href="{% url 'question_generate' course.pk %}">+ Generate questions</a>
+  </div>
+</div>
+
+<div class="bar" style="margin-top:32px">
   <h2 style="margin:0">Course material</h2>
   <a class="btn btn-sm" href="{% url 'material_upload' course.pk %}">+ Upload file</a>
 </div>

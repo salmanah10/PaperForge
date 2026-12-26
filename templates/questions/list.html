@@ -1,0 +1,52 @@
+{% extends "app_base.html" %}
+{% block title %}Questions{% endblock %}
+{% block content %}
+<div class="bar">
+  <div>
+    <h1>Questions</h1>
+    <p class="muted">Course: {{ course.name }} · {{ questions|length }} shown</p>
+  </div>
+  <div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'course_detail' course.pk %}">Back to course</a>
+    <a class="btn btn-sm" href="{% url 'question_generate' course.pk %}">+ Generate questions</a>
+  </div>
+</div>
+
+<form method="get" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+  <select name="topic" style="padding:8px;border:1.5px solid var(--line);border-radius:6px;font:inherit;background:var(--paper);color:var(--ink)">
+    <option value="">All topics</option>
+    {% for t in topics %}<option value="{{ t.pk }}" {% if topic_id == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.title }}</option>{% endfor %}
+  </select>
+  <select name="type" style="padding:8px;border:1.5px solid var(--line);border-radius:6px;font:inherit;background:var(--paper);color:var(--ink)">
+    <option value="">All types</option>
+    {% for value, label in types %}<option value="{{ value }}" {% if qtype == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-sm" type="submit">Filter</button>
+</form>
+
+{% for q in questions %}
+  <div class="card" style="margin-bottom:12px">
+    <p class="muted" style="margin:0 0 6px">
+      {{ q.get_qtype_display }} · {{ q.get_difficulty_display }} · {{ q.marks }} mark{{ q.marks|pluralize }}
+      {% if q.topic %} · {{ q.topic.title }}{% endif %}
+    </p>
+    <p style="margin:0 0 8px;white-space:pre-wrap"><strong>{{ q.text }}</strong></p>
+    {% if q.options %}
+      <ol type="A" style="margin:0 0 8px">{% for o in q.options %}<li>{{ o }}</li>{% endfor %}</ol>
+    {% endif %}
+    <p style="margin:0 0 4px;white-space:pre-wrap"><strong>Answer:</strong> {{ q.answer }}</p>
+    {% if q.explanation %}<p class="muted" style="margin:0 0 4px;white-space:pre-wrap">{{ q.explanation }}</p>{% endif %}
+    {% if q.source %}<p class="muted" style="margin:0 0 8px;font-size:.85rem">Source: {{ q.source }}</p>{% endif %}
+    <a class="btn btn-ghost btn-sm" href="{% url 'question_edit' q.pk %}">Edit</a>
+    <form method="post" action="{% url 'question_delete' q.pk %}" class="inline">
+      {% csrf_token %}
+      <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+    </form>
+  </div>
+{% empty %}
+  <div class="empty">
+    <p>No questions yet.</p>
+    <a class="btn" href="{% url 'question_generate' course.pk %}">Generate your first questions</a>
+  </div>
+{% endfor %}
+{% endblock %}

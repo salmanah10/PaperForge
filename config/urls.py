@@ -11,4 +11,5 @@ urlpatterns = [
     path("dashboard/", views.dashboard, name="dashboard"),
     path("courses/", include("courses.urls")),
     path("materials/", include("materials.urls")),
+    path("questions/", include("questions.urls")),
 ]
