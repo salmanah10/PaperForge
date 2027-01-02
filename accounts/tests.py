@@ -4,10 +4,10 @@ from unittest import mock
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
 from django.core.cache import cache
 from django.test import Client, TestCase
-from django.utils import timezone
 
 from courses.models import Course
 from papers.models import Paper
@@ -86,8 +86,10 @@ class ResetTests(TestCase):
     def test_expired_link_is_rejected(self):
         self.request_reset()
         url = link_in(mail.outbox[0])
-        later = timezone.now() + timedelta(hours=2)
-        with mock.patch("django.contrib.auth.tokens.PasswordResetTokenGenerator._now", return_value=later.replace(tzinfo=None)):
+        # Use the same clock Django uses for tokens (the computer's local time), so the
+        # test gives the same result in every time zone.
+        later = default_token_generator._now() + timedelta(hours=2)
+        with mock.patch("django.contrib.auth.tokens.PasswordResetTokenGenerator._now", return_value=later):
             self.assertContains(Client().get(url, follow=True), "cannot be used")
 
     def test_forged_link_is_rejected(self):
