@@ -3,18 +3,40 @@
 {% block content %}
 <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
 <p class="muted">{{ user.email }}</p>
+
 <div class="grid">
-  <a class="card" href="{% url 'course_list' %}">
-    <h3>My courses</h3>
-    <p class="muted">{{ course_count }} course{{ course_count|pluralize }}</p>
-  </a>
-  <a class="card" href="{% url 'course_list' %}">
-    <h3>Upload material</h3>
-    <p class="muted">Open a course and upload slides</p>
-  </a>
-  <a class="card" href="{% url 'course_list' %}">
-    <h3>Generate paper</h3>
-    <p class="muted">Open a course to create a paper</p>
-  </a>
+  {% for label, count, url in stats %}
+    <a class="card" href="{% url url %}">
+      <p class="muted" style="margin:0">{{ label }}</p>
+      <h3 style="font-size:2rem;margin:2px 0 0">{{ count }}</h3>
+    </a>
+  {% endfor %}
 </div>
+
+<div class="bar" style="margin-top:32px">
+  <h2 style="margin:0">Get started</h2>
+</div>
+<ol>
+  <li>Create a course and add its topics with weightage.</li>
+  <li>Upload your slides or notes to the course.</li>
+  <li>Generate questions, then build a paper and download it.</li>
+</ol>
+<a class="btn" href="{% url 'course_list' %}">Open my courses</a>
+
+<div class="bar" style="margin-top:32px"><h2 style="margin:0">Recent papers</h2></div>
+{% if recent_papers %}
+  <table>
+    <tr><th>Paper</th><th>Course</th><th>Created</th><th></th></tr>
+    {% for p in recent_papers %}
+      <tr>
+        <td>{{ p.title }}</td>
+        <td>{{ p.course.name }}</td>
+        <td>{{ p.created_at|date:"d M Y" }}</td>
+        <td><a class="btn btn-ghost btn-sm" href="{% url 'paper_detail' p.pk %}">Open</a></td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <div class="empty"><p>No papers yet.</p></div>
+{% endif %}
 {% endblock %}

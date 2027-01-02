@@ -149,3 +149,6 @@ SESSION_COOKIE_NAME = 'paperforge_sessionid'
 # Uploaded files (slides, notes) are stored here
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+from config.mail import *  # noqa

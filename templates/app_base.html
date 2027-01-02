@@ -47,6 +47,7 @@
   <nav>
     <a href="{% url 'dashboard' %}">Dashboard</a>
     <a href="{% url 'course_list' %}">My courses</a>
+    <a href="{% url 'profile' %}">Profile</a>
     <form method="post" action="{% url 'logout' %}" class="inline">
       {% csrf_token %}
       <button class="btn btn-sm" type="submit">Sign out</button>

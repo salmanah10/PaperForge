@@ -25,7 +25,11 @@ def _shortage_messages(shortages):
 @login_required
 def paper_create(request, course_pk):
     course = get_object_or_404(Course, pk=course_pk, teacher=request.user)
-    form = BlueprintForm(request.POST or None)
+    from accounts.models import Profile
+
+    profile = Profile.objects.filter(user=request.user).first()
+    initial = {"institute": profile.institute} if profile and profile.institute else {}
+    form = BlueprintForm(request.POST or None, initial=initial)
     shortages = []
     if request.method == "POST" and form.is_valid():
         selected, shortages = assemble(course, form.counts(), form.split())
